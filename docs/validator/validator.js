@@ -41,6 +41,7 @@ class CCAValidator {
             'time_control',
             'time_up_early', 'time_up_early_non_workday', 'time_up_late', 'time_up_late_non_workday',
             'time_down_early', 'time_down_early_non_workday', 'time_down_late', 'time_down_late_non_workday',
+            'auto_open_entity', 'auto_close_entity',
             'workday_sensor', 'workday_sensor_tomorrow',
 
             // Calendar
@@ -55,7 +56,7 @@ class CCAValidator {
             'default_sun_sensor', 'sun_time_duration',
             'sun_elevation_up', 'sun_elevation_down',
             'sun_elevation_up_sensor', 'sun_elevation_down_sensor',
-            'sun_elevation_mode',
+            'sun_elevation_mode', 'sunset_closing_entity',
 
             // Contacts/Ventilation
             'contact_window_opened', 'contact_window_tilted',
@@ -63,6 +64,7 @@ class CCAValidator {
             'contact_delay_trigger', 'contact_delay_status',
 
             // Shading - Basic
+            'summer_mode_entity',
             'shading_azimuth_start', 'shading_azimuth_end',
             'shading_elevation_min', 'shading_elevation_max',
             'shading_brightness_sensor',

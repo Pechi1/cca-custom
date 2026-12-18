@@ -1,5 +1,5 @@
 blueprint:
-  name: "Cover Control Automation (CCA)"
+  name: "Cover Control Automation (Custom)"
   description: |
     # ⭐ Cover Control Automation (CCA) ⭐
     Cover Control Automation is a comprehensive Home Assistant blueprint which automatically manages your window coverings (such as roller shutters and blinds) based on time, the position of the sun, and weather conditions. It adapts intelligently to your preferences, largely eliminating the need for manual adjustments.
@@ -678,17 +678,19 @@ blueprint:
           description: >-
             The earliest time at which the cover may be opened. The cover will be opened if <ins>AFTER</ins> this time the defined brightness
             or sun-elevation value is high enough. (**NOTE**: A resident must also be awake if one is defined).
-          default: "06:00:00"
           selector:
-            time: {}
+            entity:
+              filter:
+                - domain: input_datetime
 
         time_up_early_non_workday:
           name: "🔼 Time For Drive Up - Early On Non-Workdays"
           description: >-
             As directly above, but for non-workdays.
-          default: "07:00:00"
           selector:
-            time: {}
+            entity:
+              filter:
+                - domain: input_datetime
 
         time_up_late:
           name: "🔼 Time For Drive Up - Late On Workdays"
@@ -696,34 +698,38 @@ blueprint:
             The latest time at which the cover should be opened.
             If the required brightness or sun-elevation value has <ins>NOT</ins> yet been reached by this time, the cover will still be opened.
             (**NOTE**: If a resident has been defined and the resident is still asleep, then the cover will NOT be opened.)
-          default: "08:00:00"
           selector:
-            time: {}
+            entity:
+              filter:
+                - domain: input_datetime
 
         time_up_late_non_workday:
           name: "🔼 Time For Drive Up - Late On Non-Workdays"
           description: >-
             As directly above, but for non-workdays.
-          default: "08:00:00"
           selector:
-            time: {}
+            entity:
+              filter:
+                - domain: input_datetime
 
         time_down_early:
           name: "🔻 Time For Drive Down - Early On Workdays"
           description: >-
             The earliest time at which the cover may be closed.
             The cover will be closed if <ins>AFTER</ins> this time the defined brightness or sun-elevation value is low enough.
-          default: "16:00:00"
           selector:
-            time: {}
+            entity:
+              filter:
+                - domain: input_datetime
 
         time_down_early_non_workday:
           name: "🔻 Time For Drive Down - Early On Non-Workdays"
           description: >-
             As directly above, but for non-workdays.
-          default: "16:00:00"
           selector:
-            time: {}
+            entity:
+              filter:
+                - domain: input_datetime
 
         time_down_late:
           name: "🔻 Time For Drive Down - Late On Workdays"
@@ -732,9 +738,10 @@ blueprint:
             If the required brightness or sun-elevation value has <ins>NOT</ins> yet been reached by this time, the cover will still be closed.
             <br />
             Please do not enter 0:00, because that would be the next day!
-          default: "22:00:00"
           selector:
-            time: {}
+            entity:
+              filter:
+                - domain: input_datetime
 
         time_down_late_non_workday:
           name: "🔻 Time For Drive Down - Late On Non-Workdays"
@@ -742,9 +749,28 @@ blueprint:
             As directly above, but for non-workdays.
             <br />
             Please do not enter 0:00, because that would be the next day!
-          default: "22:00:00"
           selector:
-            time: {}
+            entity:
+              filter:
+                - domain: input_datetime
+
+        auto_open_entity:
+          name: "🔼 Additional Morning Opening Enable"
+          description: "Optional input_boolean that must be on for morning opening to be enabled."
+          default: []
+          selector:
+            entity:
+              filter:
+                - domain: input_boolean
+
+        auto_close_entity:
+          name: "🔻 Additional Evening Closing Enable"
+          description: "Optional input_boolean that must be on for evening closing to be enabled."
+          default: []
+          selector:
+            entity:
+              filter:
+                - domain: input_boolean
 
         workday_sensor:
           name: "💼 Sensor For Workday Today"
@@ -1024,6 +1050,15 @@ blueprint:
             entity:
               filter:
                 - domain: [sensor, input_number]
+
+        sunset_closing_entity:
+          name: "🌇 Sunset Closing Enable"
+          description: "Optional input_boolean: when on, closing may use sun elevation; when off, closing waits until the late closing time."
+          default: []
+          selector:
+            entity:
+              filter:
+                - domain: input_boolean
 
     contacts_section:
       name: "Contact Sensors for Ventilation"
@@ -1341,6 +1376,15 @@ blueprint:
                 - domain:
                     - binary_sensor
                     - input_boolean
+
+        summer_mode_entity:
+          name: "☀️ Summer Mode Enable"
+          description: "Optional input_boolean that must be on for sun shading to be active."
+          default: []
+          selector:
+            entity:
+              filter:
+                - domain: input_boolean
 
         shading_azimuth_start:
           name: "📐 Sun Shading - Azimuth Start Value"
@@ -2523,14 +2567,16 @@ trigger_variables:
   is_tilt_before_position_mode: "{{ tilt_wait_mode == 'tilt_before_position' }}"
 
   # Time configuration
-  time_up_early: !input time_up_early
-  time_up_early_non_workday: !input time_up_early_non_workday
-  time_up_late: !input time_up_late
-  time_up_late_non_workday: !input time_up_late_non_workday
-  time_down_early: !input time_down_early
-  time_down_early_non_workday: !input time_down_early_non_workday
-  time_down_late: !input time_down_late
-  time_down_late_non_workday: !input time_down_late_non_workday
+  time_up_early_entity: !input time_up_early
+  time_up_early_non_workday_entity: !input time_up_early_non_workday
+  time_up_late_entity: !input time_up_late
+  time_up_late_non_workday_entity: !input time_up_late_non_workday
+  time_down_early_entity: !input time_down_early
+  time_down_early_non_workday_entity: !input time_down_early_non_workday
+  time_down_late_entity: !input time_down_late
+  time_down_late_non_workday_entity: !input time_down_late_non_workday
+  auto_open_entity: !input auto_open_entity
+  auto_close_entity: !input auto_close_entity
   workday_sensor_today: !input workday_sensor
   workday_sensor_tomorrow: !input workday_sensor_tomorrow
   time_control: !input time_control
@@ -2559,6 +2605,7 @@ trigger_variables:
   # Dynamic sun elevation sensors
   sun_elevation_up_sensor: !input sun_elevation_up_sensor
   sun_elevation_down_sensor: !input sun_elevation_down_sensor
+  sunset_closing_entity: !input sunset_closing_entity
 
   # Ventilation/Contact sensors
   contact_window_opened: !input contact_window_opened
@@ -2567,6 +2614,7 @@ trigger_variables:
   auto_ventilate_options: !input auto_ventilate_options
 
   # Shading configuration
+  summer_mode_entity: !input summer_mode_entity
   shading_azimuth_start: !input shading_azimuth_start
   shading_azimuth_end: !input shading_azimuth_end
   shading_elevation_min: !input shading_elevation_min
@@ -2615,6 +2663,7 @@ trigger_variables:
   is_down_enabled: "{{ 'auto_down_enabled' in auto_options }}"
   is_brightness_enabled: "{{ 'auto_brightness_enabled' in auto_options }}"
   is_sun_elevation_enabled: "{{ 'auto_sun_enabled' in auto_options }}"
+  is_sun_elevation_closing_enabled: "{{ is_sun_elevation_enabled }}"
   use_and_operator: "{{ brightness_sun_operator == 'and' }}"
   is_time_field_enabled: "{{ 'time_control_enabled' in auto_options and 'time_control_input' in time_control }}"
   # The time_control_enabled checkbox in auto_options is the single authoritative switch (#544).
@@ -2658,7 +2707,7 @@ trigger_variables:
          is_time_field_enabled or
          is_calendar_enabled or
          (is_brightness_enabled and default_brightness_sensor != []) or
-         (is_sun_elevation_enabled and default_sun_sensor != [])) }}
+         (is_sun_elevation_closing_enabled and default_sun_sensor != [])) }}
 
   # Ventilation and tilt are only available for blinds, not awnings
   is_ventilation_enabled: "{{ not is_awning and 'auto_ventilate_enabled' in auto_options }}"
@@ -2746,6 +2795,34 @@ trigger_variables:
 
 variables:
   version: "2026.10.23"
+
+  auto_options: !input auto_options
+  auto_open_entity: !input auto_open_entity
+  auto_close_entity: !input auto_close_entity
+  summer_mode_entity: !input summer_mode_entity
+  sunset_closing_entity: !input sunset_closing_entity
+
+  is_shading_enabled: "{{ 'auto_shading_enabled' in auto_options and (summer_mode_entity == [] or states(summer_mode_entity) == 'on') }}"
+  is_morning_opening_enabled: "{{ 'auto_up_enabled' in auto_options and (auto_open_entity == [] or states(auto_open_entity) == 'on') }}"
+  is_evening_closing_enabled: "{{ 'auto_down_enabled' in auto_options and (auto_close_entity == [] or states(auto_close_entity) == 'on') }}"
+  is_up_enabled: "{{ 'auto_up_enabled' in auto_options and (auto_open_entity == [] or states(auto_open_entity) == 'on') }}"
+  is_down_enabled: "{{ 'auto_down_enabled' in auto_options and (auto_close_entity == [] or states(auto_close_entity) == 'on') }}"
+  is_sun_elevation_enabled: "{{ 'auto_sun_enabled' in auto_options }}"
+  is_sun_elevation_closing_enabled: "{{ 'auto_sun_enabled' in auto_options and (sunset_closing_entity == [] or states(sunset_closing_entity) == 'on') }}"
+  is_sunset_closing_time_only: "{{ sunset_closing_entity != [] and states(sunset_closing_entity) != 'on' }}"
+  is_opening_scheduled: >-
+    {{ is_up_enabled and (
+         is_time_field_enabled or
+         is_calendar_enabled or
+         (is_brightness_enabled and default_brightness_sensor != []) or
+         (is_sun_elevation_enabled and default_sun_sensor != []) or
+         ('resident_opening_enabled' in resident_config and resident_sensor != [])) }}
+  is_closing_scheduled: >-
+    {{ is_down_enabled and (
+         is_time_field_enabled or
+         is_calendar_enabled or
+         (is_brightness_enabled and default_brightness_sensor != []) or
+         (is_sun_elevation_closing_enabled and default_sun_sensor != [])) }}
 
   # Force pause
   is_paused: "{{ force_pause != [] and states(force_pause) in ['on', 'true'] }}"
@@ -2861,6 +2938,22 @@ variables:
   drive_delay_fix: !input drive_delay_fix
   drive_delay_random: !input drive_delay_random
   drive_time: !input drive_time
+  time_up_early_entity: !input time_up_early
+  time_up_early_non_workday_entity: !input time_up_early_non_workday
+  time_up_late_entity: !input time_up_late
+  time_up_late_non_workday_entity: !input time_up_late_non_workday
+  time_down_early_entity: !input time_down_early
+  time_down_early_non_workday_entity: !input time_down_early_non_workday
+  time_down_late_entity: !input time_down_late
+  time_down_late_non_workday_entity: !input time_down_late_non_workday
+  time_up_early: "{{ states(time_up_early_entity) }}"
+  time_up_early_non_workday: "{{ states(time_up_early_non_workday_entity) }}"
+  time_up_late: "{{ states(time_up_late_entity) }}"
+  time_up_late_non_workday: "{{ states(time_up_late_non_workday_entity) }}"
+  time_down_early: "{{ states(time_down_early_entity) }}"
+  time_down_early_non_workday: "{{ states(time_down_early_non_workday_entity) }}"
+  time_down_late: "{{ states(time_down_late_entity) }}"
+  time_down_late_non_workday: "{{ states(time_down_late_non_workday_entity) }}"
   time_up_early_today: "{{ time_up_early_non_workday if is_today_off else time_up_early }}"
   time_up_late_today: "{{ time_up_late_non_workday if is_today_off else time_up_late }}"
   time_down_early_today: >-
@@ -3558,7 +3651,7 @@ triggers:
   - trigger: template
     value_template: >-
       {% set is_today_off = workday_sensor_today != [] and is_state(workday_sensor_today, 'off') %}
-      {% set time_compare = time_up_early_non_workday if is_today_off else time_up_early %}
+      {% set time_compare = states(time_up_early_non_workday_entity) if is_today_off else states(time_up_early_entity) %}
       {{ now() >= today_at(time_compare) }}
     enabled: "{{ is_time_field_enabled }}"
     id: "t_open_1"
@@ -3566,8 +3659,8 @@ triggers:
   - trigger: template # comparing the times to avoid double triggering if early+late are identical
     value_template: >-
       {% set is_today_off = workday_sensor_today != [] and is_state(workday_sensor_today, 'off') %}
-      {% set early = time_up_early_non_workday if is_today_off else time_up_early %}
-      {% set late = time_up_late_non_workday if is_today_off else time_up_late %}
+      {% set early = states(time_up_early_non_workday_entity) if is_today_off else states(time_up_early_entity) %}
+      {% set late = states(time_up_late_non_workday_entity) if is_today_off else states(time_up_late_entity) %}
       {{ early != late and now() >= today_at(late) }}
     enabled: "{{ is_time_field_enabled }}"
     id: "t_open_2"
@@ -3642,10 +3735,10 @@ triggers:
       {% set is_tomorrow_on = workday_sensor_tomorrow != [] and is_state(workday_sensor_tomorrow, 'on') %}
       {% set is_today_off = workday_sensor_today != [] and is_state(workday_sensor_today, 'off') %}
       {% set time_compare =
-        time_down_early_non_workday if is_tomorrow_off else
-        time_down_early if is_tomorrow_on else
-        time_down_early_non_workday if is_today_off else
-        time_down_early %}
+        states(time_down_early_non_workday_entity) if is_tomorrow_off else
+        states(time_down_early_entity) if is_tomorrow_on else
+        states(time_down_early_non_workday_entity) if is_today_off else
+        states(time_down_early_entity) %}
       {{ now() >= today_at(time_compare) }}
     enabled: "{{ is_time_field_enabled }}"
     id: "t_close_1"
@@ -3656,11 +3749,11 @@ triggers:
       {% set is_tomorrow_on = workday_sensor_tomorrow != [] and is_state(workday_sensor_tomorrow, 'on') %}
       {% set is_today_off = workday_sensor_today != [] and is_state(workday_sensor_today, 'off') %}
       {% set time_compare =
-        time_down_late_non_workday if is_tomorrow_off else
-        time_down_late if is_tomorrow_on else
-        time_down_late_non_workday if is_today_off else
-        time_down_late %}
-      {{ (time_down_early_non_workday != time_compare and time_down_early != time_compare) and now() >= today_at(time_compare) }}
+        states(time_down_late_non_workday_entity) if is_tomorrow_off else
+        states(time_down_late_entity) if is_tomorrow_on else
+        states(time_down_late_non_workday_entity) if is_today_off else
+        states(time_down_late_entity) %}
+      {{ (states(time_down_early_non_workday_entity) != time_compare and states(time_down_early_entity) != time_compare) and now() >= today_at(time_compare) }}
     enabled: "{{ is_time_field_enabled }}"
     id: "t_close_2"
 
@@ -3696,7 +3789,7 @@ triggers:
       {{ current_elevation < threshold }}
     for:
       seconds: !input sun_time_duration
-    enabled: "{{ is_sun_elevation_enabled and default_sun_sensor != [] }}"
+    enabled: "{{ is_sun_elevation_closing_enabled and default_sun_sensor != [] }}"
     id: "t_close_5"
 
   - trigger: state
@@ -3816,7 +3909,7 @@ triggers:
     id: "t_shading_start_pending_6"
 
   - trigger: template # Required to recognize the maximum temperature value of the weather forecast before opening.
-    value_template: "{{ now() >= today_at([time_up_early, time_up_early_non_workday] | min) - timedelta(hours = 1) }}"
+    value_template: "{{ now() >= today_at([states(time_up_early_entity), states(time_up_early_non_workday_entity)] | min) - timedelta(hours = 1) }}"
     enabled: "{{ is_shading_enabled }}"
     id: "t_shading_start_pending_7"
 
@@ -5873,23 +5966,27 @@ actions:
         {%- endif -%}
 
       environment_allows_closing: >-
-        {%- set brightness_close = (
-          default_brightness_sensor == [] or
-          states(default_brightness_sensor) | float(default=brightness_down) < (brightness_down - brightness_hysteresis)
-        ) -%}
-        {%- set sun_close = (
-          default_sun_sensor == [] or
-          current_sun_elevation | float(default=sun_elevation_down_current) < sun_elevation_down_current
-        ) -%}
-        {%- if is_brightness_enabled and is_sun_elevation_enabled -%}
-          {{ (brightness_close and sun_close) if use_and_operator else (brightness_close or sun_close) }}
-        {%- elif is_brightness_enabled -%}
-          {{ brightness_close }}
-        {%- elif is_sun_elevation_enabled -%}
-          {{ sun_close }}
-        {%- else -%}
-          true
-        {%- endif -%}
+        {% if is_sunset_closing_time_only | default(false) %}
+          {{ is_time_down_late }}
+        {% else %}
+          {%- set brightness_close = (
+            default_brightness_sensor == [] or
+            states(default_brightness_sensor) | float(default=brightness_down) < (brightness_down - brightness_hysteresis)
+          ) -%}
+          {%- set sun_close = (
+            default_sun_sensor == [] or
+            current_sun_elevation | float(default=sun_elevation_down_current) < sun_elevation_down_current
+          ) -%}
+          {%- if is_brightness_enabled and is_sun_elevation_enabled -%}
+            {{ (brightness_close and sun_close) if use_and_operator else (brightness_close or sun_close) }}
+          {%- elif is_brightness_enabled -%}
+            {{ brightness_close }}
+          {%- elif is_sun_elevation_enabled -%}
+            {{ sun_close }}
+          {%- else -%}
+            true
+          {%- endif -%}
+        {% endif %}
 
       # ========== COMBINED CONDITIONS ==========
 

@@ -2036,6 +2036,46 @@ class TestPatternBCVariablesAreDeclaredBeforeUse:
         }
         assert offenders == {}
 
+    def test_runtime_schedule_gates_have_action_scope_inputs(self, blueprint):
+        variables = blueprint["variables"]
+        required = {
+            "auto_options",
+            "auto_open_entity",
+            "auto_close_entity",
+            "summer_mode_entity",
+            "sunset_closing_entity",
+            "time_up_early_entity",
+            "time_up_early_non_workday_entity",
+            "time_up_late_entity",
+            "time_up_late_non_workday_entity",
+            "time_down_early_entity",
+            "time_down_early_non_workday_entity",
+            "time_down_late_entity",
+            "time_down_late_non_workday_entity",
+        }
+        assert required <= variables.keys()
+
+    def test_down_enabled_renders_from_the_live_closing_switch(self, blueprint):
+        template = jinja2.Environment(undefined=jinja2.StrictUndefined)
+        template.globals["states"] = lambda entity: {
+            "input_boolean.evening": "on",
+            "input_boolean.disabled": "off",
+        }.get(entity, "unknown")
+        expression = template.from_string(str(blueprint["variables"]["is_down_enabled"]))
+
+        assert expression.render(
+            auto_options=["auto_down_enabled"],
+            auto_close_entity="input_boolean.evening",
+        ) == "True"
+        assert expression.render(
+            auto_options=["auto_down_enabled"],
+            auto_close_entity="input_boolean.disabled",
+        ) == "False"
+        assert expression.render(
+            auto_options=[],
+            auto_close_entity="input_boolean.evening",
+        ) == "False"
+
     def test_recovery_catch_up_sees_override_expired_when_rendered_in_order(self, blueprint):
         """Render the gate the way HA does: with only its predecessors in scope.
         A live reset of an expired override must open the catch-up."""
